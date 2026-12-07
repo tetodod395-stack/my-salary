@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حاسبة المرتب والورديات (من 15 إلى 15)</title>
+  <title>حاسبة المرتب والورديات (من 16 إلى 15)</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -181,7 +181,7 @@
 
     <div class="card">
       <div class="period-bar">
-        <span class="period-title">السنة والشهر (من 15 إلى 15):</span>
+        <span class="period-title">السنة والشهر (من 16 إلى 15):</span>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <select id="yearSelect">
             <option value="2025">2025</option>
@@ -247,7 +247,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "salary_tracker_15_to_15_stable_v1";
+    const STORAGE_KEY = "salary_tracker_16_to_15_stable_v1";
     const WEEKDAY_NAMES = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
     const MONTH_NAMES_AR = [
       "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
@@ -257,7 +257,7 @@
     function buildPeriodsForYear(year) {
       const periods = [];
       for (let m = 0; m < 12; m++) {
-        const start = new Date(year, m, 15);
+        const start = new Date(year, m, 16);
         const end = new Date(year, m + 1, 15);
 
         const sDay = start.getDate();
@@ -268,7 +268,7 @@
         const eMonth = end.getMonth() + 1;
         const eYear = end.getFullYear();
 
-        const id = `${sYear}-${String(sMonth).padStart(2, "0")}-15_to_${eYear}-${String(eMonth).padStart(2, "0")}-15`;
+        const id = `${sYear}-${String(sMonth).padStart(2, "0")}-16_to_${eYear}-${String(eMonth).padStart(2, "0")}-15`;
         const shortLabel = `${sDay}/${sMonth} إلى ${eDay}/${eMonth}`;
         const fullLabel = `${shortLabel} (${MONTH_NAMES_AR[sMonth - 1]} - ${MONTH_NAMES_AR[eMonth - 1]} ${eYear})`;
 
@@ -307,7 +307,7 @@
     function defaultState() {
       return {
         selectedYear: 2026,
-        currentPeriodId: "2026-11-15_to_2026-12-15",
+        currentPeriodId: "2026-11-16_to_2026-12-15",
         dailyWage: 550,
         periodsData: {}
       };
@@ -368,7 +368,7 @@
     function resolveActive(periods) {
       const found = periods.find((p) => p.id === state.currentPeriodId);
       if (found) return found;
-      const nov = periods.find((p) => p.id.startsWith(`${state.selectedYear}-11-15`));
+      const nov = periods.find((p) => p.id.startsWith(`${state.selectedYear}-11-16`));
       return nov || periods[0];
     }
 
