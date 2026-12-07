@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -139,6 +138,7 @@
       cursor: pointer;
       font-size: 0.9rem;
     }
+    .btn-pdf { background: #0284c7; color: #fff; }
     .btn-reset { background: #334155; color: #f8fafc; }
     .btn-danger { background: #991b1b; color: #fff; }
     .breakdown-card {
@@ -173,6 +173,22 @@
       font-size: 0.85rem;
       color: #cbd5e1;
       line-height: 1.55;
+    }
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .card, .day-card, .breakdown-card {
+        background: #fff;
+        color: #000;
+        border-color: #cbd5e1;
+        box-shadow: none;
+      }
+      .box, .period-bar, .nav-bar, .breakdown-item {
+        background: #f8fafc;
+        color: #000;
+        border-color: #cbd5e1;
+      }
+      .box .val, .breakdown-title, .day-total { color: #0f172a; }
+      .actions, .quick-jumps, #prevDayBtn, #nextDayBtn { display: none !important; }
     }
   </style>
 </head>
@@ -237,6 +253,7 @@
       </div>
 
       <div class="actions">
+        <button type="button" class="btn btn-pdf" id="exportPdfBtn">حفظ / طباعة PDF</button>
         <button type="button" class="btn btn-reset" id="resetPeriodBtn">ضبط الشهر الافتراضي</button>
         <button type="button" class="btn btn-danger" id="clearAllBtn">تصفير الشهر الحالي</button>
       </div>
@@ -666,6 +683,10 @@
         equivalentDays
       });
     }
+
+    document.getElementById("exportPdfBtn").addEventListener("click", () => {
+      window.print();
+    });
 
     document.getElementById("yearSelect").addEventListener("change", (e) => {
       state.selectedYear = Number(e.target.value);
