@@ -21,7 +21,14 @@
       padding: 14px;
       margin-bottom: 14px;
     }
-    .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
     label { font-size: 0.92rem; color: #cbd5e1; }
     input[type="number"], input[type="text"], select {
       padding: 8px 10px;
@@ -42,7 +49,7 @@
       padding: 10px;
       border-radius: 10px;
       border: 1px solid #263348;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
     .cycle-title { font-weight: 700; color: #38bdf8; font-size: 0.95rem; }
@@ -58,5 +65,323 @@
       padding: 10px;
       border: 1px solid #263348;
     }
-    .
-    
+    .box .title { font-size: 0.8rem; color: #94a3b8; }
+    .box .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; color: #38bdf8; }
+    .day-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .day-name { font-weight: 700; font-size: 1rem; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .badge.special { background: #7c2d12; color: #fed7aa; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    button.mode-btn {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button.mode-btn.active { background: #0284c7; border-color: #38bdf8; font-weight: 700; }
+    .day-total { margin-top: 6px; font-size: 0.92rem; color: #4ade80; font-weight: 600; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-reset { background: #334155; color: #f8fafc; }
+    .btn-danger { background: #991b1b; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>حاسبة المرتب والورديات</h1>
+
+    <div class="card">
+      <div class="cycle-bar">
+        <span class="cycle-title">دورة العمل / الأسبوع:</span>
+        <select id="cycleSelect">
+          <option value="week1">الأسبوع 1</option>
+          <option value="week2">الأسبوع 2</option>
+          <option value="week3">الأسبوع 3</option>
+          <option value="week4">الأسبوع 4</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="dailyWage">اليومية الأساسية (جنيه):</label>
+        <input type="number" id="dailyWage" min="0" step="1" value="300" />
+      </div>
+
+      <div class="summary">
+        <div class="box">
+          <div class="title">إجمالي المرتب</div>
+          <div class="val" id="totalSalary">0 جنيه</div>
+        </div>
+        <div class="box">
+          <div class="title">إجمالي البدلات (وجبات)</div>
+          <div class="val" id="totalMeals">0 جنيه</div>
+        </div>
+        <div class="box">
+          <div class="title">أيام العمل المسجلة</div>
+          <div class="val" id="workDaysCount">0 يوم</div>
+        </div>
+        <div class="box">
+          <div class="title">إجمالي الإضافي</div>
+          <div class="val" id="totalOvertime">0 جنيه</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-reset" id="resetWeekBtn">ضبط الأسبوع الافتراضي</button>
+        <button class="btn btn-danger" id="clearAllBtn">تصفير الكل</button>
+      </div>
+    </div>
+
+    <div id="daysList"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "salary_tracker_v2_abdo";
+    const DAYS = [
+      { id: "sun", name: "الأحد", type: "weekday" },
+      { id: "mon", name: "الاثنين", type: "weekday" },
+      { id: "tue", name: "الثلاثاء", type: "weekday" },
+      { id: "wed", name: "الأربعاء", type: "weekday" },
+      { id: "thu", name: "الخميس", type: "weekday" },
+      { id: "fri", name: "الجمعة", type: "friday" },
+      { id: "sat", name: "السبت", type: "saturday" }
+    ];
+
+    function createDefaultDays() {
+      const days = {};
+      for (const d of DAYS) {
+        if (d.type === "friday" || d.type === "saturday") {
+          days[d.id] = { status: "work", shift: 12, holiday: false, note: "" };
+        } else {
+          days[d.id] = { status: "work", shift: 8, holiday: false, note: "" };
+        }
+      }
+      return days;
+    }
+
+    function defaultState() {
+      return {
+        currentCycle: "week1",
+        dailyWage: 300,
+        cycles: {
+          week1: createDefaultDays(),
+          week2: createDefaultDays(),
+          week3: createDefaultDays(),
+          week4: createDefaultDays()
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        const mergedCycles = {};
+        for (const key of Object.keys(base.cycles)) {
+          mergedCycles[key] = {};
+          for (const d of DAYS) {
+            mergedCycles[key][d.id] = {
+              ...base.cycles[key][d.id],
+              ...((parsed.cycles && parsed.cycles[key] && parsed.cycles[key][d.id]) || {})
+            };
+          }
+        }
+        return {
+          currentCycle: base.cycles[parsed.currentCycle] ? parsed.currentCycle : "week1",
+          dailyWage: Number(parsed.dailyWage) >= 0 ? Number(parsed.dailyWage) : 300,
+          cycles: mergedCycles
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getCurrentDays() {
+      return state.cycles[state.currentCycle];
+    }
+
+    function calcDay(dayMeta, dayData, dailyWage) {
+      if (dayData.status === "off") {
+        return { basePay: 0, overtimePay: 0, meal: 0, total: 0, badgeText: "إجازة / راحة" };
+      }
+      const isTriple = dayMeta.type === "friday" || Boolean(dayData.holiday);
+      const multiplier = isTriple ? 3 : 1;
+      const basePay = dailyWage * multiplier;
+
+      let shiftHours = Number(dayData.shift) || 8;
+      if (dayMeta.type === "saturday" || isTriple) {
+        shiftHours = 12;
+      }
+
+      const overtimeHours = shiftHours > 8 ? (shiftHours - 8) : 0;
+      const hourlyRate = dailyWage / 8;
+      const overtimePay = Math.round(overtimeHours * hourlyRate * (isTriple ? 1.5 : 1));
+      const meal = shiftHours >= 12 ? 80 : 50;
+      const total = basePay + overtimePay + meal;
+
+      let badgeText = `وردية ${shiftHours}س`;
+      if (isTriple) badgeText += " • مضاعف ×3";
+      if (overtimeHours > 0) badgeText += ` • إضافي ${overtimeHours}س`;
+
+      return { basePay, overtimePay, meal, total, badgeText };
+    }
+
+    function render() {
+      document.getElementById("cycleSelect").value = state.currentCycle;
+      document.getElementById("dailyWage").value = state.dailyWage;
+
+      const listEl = document.getElementById("daysList");
+      listEl.innerHTML = "";
+
+      const currentDays = getCurrentDays();
+      let totalSalary = 0;
+      let totalMeals = 0;
+      let totalOvertime = 0;
+      let workDaysCount = 0;
+
+      for (const d of DAYS) {
+        const data = currentDays[d.id];
+        const res = calcDay(d, data, Number(state.dailyWage) || 0);
+
+        if (data.status === "work") {
+          workDaysCount += 1;
+          totalSalary += res.total;
+          totalMeals += res.meal;
+          totalOvertime += res.overtimePay;
+        }
+
+        const card = document.createElement("div");
+        card.className = "day-card";
+        const isSpecial = d.type === "friday" || d.type === "saturday" || data.holiday;
+
+        card.innerHTML = `
+          <div class="day-head">
+            <span class="day-name">${d.name}</span>
+            <span class="badge ${isSpecial ? "special" : ""}">${res.badgeText}</span>
+          </div>
+          <div class="controls">
+            <select data-id="${d.id}" data-field="status">
+              <option value="work" ${data.status === "work" ? "selected" : ""}>حضور</option>
+              <option value="off" ${data.status === "off" ? "selected" : ""}>راحة / إجازة</option>
+            </select>
+            ${data.status === "work" && d.type === "weekday" && !data.holiday ? `
+              <select data-id="${d.id}" data-field="shift">
+                <option value="8" ${Number(data.shift) === 8 ? "selected" : ""}>8 ساعات (وجبة 50)</option>
+                <option value="12" ${Number(data.shift) === 12 ? "selected" : ""}>12 ساعة (وجبة 80)</option>
+              </select>
+            ` : ""}
+            <button type="button" class="mode-btn ${data.holiday ? "active" : ""}" data-id="${d.id}" data-toggle="holiday">
+              ${data.holiday ? "يوم عطلة (×3) مفعّل" : "اعتباره عطلة (×3)"}
+            </button>
+          </div>
+          <div class="row" style="margin-bottom:6px;">
+            <input type="text" data-id="${d.id}" data-field="note" placeholder="ملاحظة / نوع إجازة أو وردية..." value="${(data.note || "").replace(/"/g, "&quot;")}" />
+          </div>
+          <div class="day-total">إجمالي اليوم: ${res.total} جنيه (بدل وجبة: ${res.meal} جنيه)</div>
+        `;
+        listEl.appendChild(card);
+      }
+
+      document.getElementById("totalSalary").textContent = `${totalSalary} جنيه`;
+      document.getElementById("totalMeals").textContent = `${totalMeals} جنيه`;
+      document.getElementById("totalOvertime").textContent = `${totalOvertime} جنيه`;
+      document.getElementById("workDaysCount").textContent = `${workDaysCount} يوم`;
+    }
+
+    document.getElementById("cycleSelect").addEventListener("change", (e) => {
+      state.currentCycle = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("dailyWage").addEventListener("input", (e) => {
+      state.dailyWage = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+      render();
+    });
+
+    document.getElementById("daysList").addEventListener("change", (e) => {
+      const id = e.target.dataset.id;
+      const field = e.target.dataset.field;
+      if (!id || !field) return;
+      const currentDays = getCurrentDays();
+      currentDays[id][field] = field === "shift" ? Number(e.target.value) : e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("daysList").addEventListener("input", (e) => {
+      const id = e.target.dataset.id;
+      const field = e.target.dataset.field;
+      if (!id || field !== "note") return;
+      const currentDays = getCurrentDays();
+      currentDays[id].note = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("daysList").addEventListener("click", (e) => {
+      const id = e.target.dataset.id;
+      if (!id || e.target.dataset.toggle !== "holiday") return;
+      const currentDays = getCurrentDays();
+      currentDays[id].holiday = !currentDays[id].holiday;
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetWeekBtn").addEventListener("click", () => {
+      state.cycles[state.currentCycle] = createDefaultDays();
+      saveState();
+      render();
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      const currentDays = getCurrentDays();
+      for (const d of DAYS) {
+        currentDays[d.id].status = "off";
+      }
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
