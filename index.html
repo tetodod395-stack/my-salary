@@ -247,7 +247,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "salary_tracker_16_to_15_stable_v1";
+    const STORAGE_KEY = "salary_tracker_16_to_15_after8_v1";
     const WEEKDAY_NAMES = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
     const MONTH_NAMES_AR = [
       "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
@@ -299,7 +299,7 @@
     function createDefaultDaysMap(periodDays) {
       const map = {};
       for (const d of periodDays) {
-        map[d.id] = { status: "work", optionType: "h8", note: "" };
+        map[d.id] = { status: "work", optionType: "h8", extraAfter8: 0, note: "" };
       }
       return map;
     }
@@ -393,45 +393,42 @@
         };
       }
 
+      const after8Hours = Math.max(0, Number(dayData.extraAfter8) || 0);
+      const after8EqDays = (after8Hours * 1.5) / 8;
+      const after8Pay = Math.round(dailyWage * after8EqDays);
+
+      let basePay = dailyWage;
+      let overtimePay = 0;
+      let meal = 50;
+      let hours = 8;
+      let equivDays = 1;
+      let badgeText = "8 ساعات (وجبة 50)";
+
       if (dayData.optionType === "triple") {
-        const basePay = dailyWage * 3;
-        const meal = 80;
-        return {
-          basePay,
-          overtimePay: 0,
-          meal,
-          total: basePay + meal,
-          hours: 24,
-          equivDays: 3,
-          badgeText: "يوم بـ 3 أيام (وجبة 80)"
-        };
+        basePay = dailyWage * 3;
+        meal = 80;
+        hours = 24;
+        equivDays = 3;
+        badgeText = "يوم بـ 3 أيام (وجبة 80)";
+      } else if (dayData.optionType === "extra_quarter") {
+        overtimePay = Math.round(dailyWage * 0.75);
+        meal = 80;
+        hours = 12;
+        equivDays = 1.75;
+        badgeText = "12 ساعة (8س + إضافي 4س = يوم إلا ربع) • وجبة 80";
       }
 
-      if (dayData.optionType === "extra_quarter") {
-        const basePay = dailyWage;
-        const overtimePay = Math.round(dailyWage * 0.75);
-        const meal = 80;
-        return {
-          basePay,
-          overtimePay,
-          meal,
-          total: basePay + overtimePay + meal,
-          hours: 12,
-          equivDays: 1.75,
-          badgeText: "12 ساعة (8س + إضافي 4س = يوم إلا ربع) • وجبة 80"
-        };
-      }
+      const totalOvertime = overtimePay + after8Pay;
+      if (after8Hours > 0) badgeText += ` + ${formatNum(after8Hours)}س بعد 8م (×1.5)`;
 
-      const basePay = dailyWage;
-      const meal = 50;
       return {
         basePay,
-        overtimePay: 0,
+        overtimePay: totalOvertime,
         meal,
-        total: basePay + meal,
-        hours: 8,
-        equivDays: 1,
-        badgeText: "8 ساعات (وجبة 50)"
+        total: basePay + totalOvertime + meal,
+        hours: hours + after8Hours,
+        equivDays: equivDays + after8EqDays,
+        badgeText
       };
     }
 
@@ -483,6 +480,16 @@
           </div>
           <div class="breakdown-item-sub">
             الساعات المكافئة: <b>${formatNum(stats.tripleHours)} ساعة</b> • بمعدل أيام: <b>${formatNum(stats.tripleEquivDays)} يوم</b>
+          </div>
+        </div>
+
+        <div class="breakdown-item">
+          <div class="breakdown-item-head">
+            <span>إضافي بعد الساعة 8 مساءً (الساعة بـ 1.5)</span>
+            <span>${formatNum(stats.after8TotalHours)} ساعة</span>
+          </div>
+          <div class="breakdown-item-sub">
+            إجمالي ساعات بعد 8م: <b>${formatNum(stats.after8TotalHours)} ساعة</b> • بمعدل أيام: <b>${formatNum(stats.after8TotalEqDays)} يوم</b> • إجمالي الإضافي: <b>${stats.totalOvertime} جنيه</b>
           </div>
         </div>
 
@@ -572,18 +579,16 @@
       let extraCount = 0;
       let tripleCount = 0;
       let offCount = 0;
-
-      for (const d of activePeriod.days) {
-        const data = periodState.days[d.id];
-        const res = calcDay(data, Number(state.dailyWage) || 0);
-
-        if (data.status === "work") {
-          workDaysCount += 1;
+      = 1;
           totalSalary += res.total;
           totalMeals += res.meal;
           totalOvertime += res.overtimePay;
           totalHours += res.hours;
           equivalentDays += res.equivDays;
+
+          const a8h = Math.max(0, Number(data.extraAfter8) || 0);
+          after8TotalHours += a8h;
+          after8TotalEqDays += (a8h * 1.5) / 8;
 
           if (data.optionType === "triple") tripleCount += 1;
           else if (data.optionType === "extra_quarter") extraCount += 1;
@@ -595,12 +600,11 @@
         const card = document.createElement("div");
         card.className = `day-card ${d.id === periodState.selectedDate ? "focused" : ""}`;
         card.id = `card-${d.id}`;
-        const isSpecial = data.status === "work" && data.optionType !== "h8";
+        const isSpecial = data.status === "work" && (data.optionType !== "h8" || (Number(data.extraAfter8) || 0) > 0);
 
         card.innerHTML = `
           <div class="day-head">
-            <span class="
-                        <span class="day-name">${d.weekdayName} <span class="date-tag">(${d.shortDate})</span></span>
+            <span class="day-name">${d.weekdayName} <span class="date-tag">(${d.shortDate})</span></span>
             <span class="badge ${isSpecial ? "special" : ""}">${res.badgeText}</span>
           </div>
           <div class="controls">
@@ -614,6 +618,9 @@
                 <option value="extra_quarter" ${data.optionType === "extra_quarter" ? "selected" : ""}>2- 12 ساعة / إضافي يوم إلا ربع (وجبة 80)</option>
                 <option value="triple" ${data.optionType === "triple" ? "selected" : ""}>3- اليوم بـ 3 أيام (وجبة 80)</option>
               </select>
+              <label style="font-size:0.82rem;">بعد 8م (×1.5):
+                <input type="number" min="0" step="0.5" style="width:72px;" data-id="${d.id}" data-field="extraAfter8" value="${Number(data.extraAfter8) || 0}" />
+              </label>
             ` : ""}
           </div>
           <div class="row" style="margin-bottom:6px;">
@@ -641,6 +648,9 @@
         tripleCount,
         tripleHours: tripleCount * 24,
         tripleEquivDays: tripleCount * 3,
+        after8TotalHours,
+        after8TotalEqDays,
+        totalOvertime,
         offCount,
         workDaysCount,
         totalHours,
@@ -695,7 +705,7 @@
       const activePeriod = resolveActive(periods);
       const periodState = ensurePeriodState(activePeriod);
       periodState.selectedDate = id;
-      periodState.days[id][field] = e.target.value;
+      periodState.days[id][field] = field === "extraAfter8" ? Math.max(0, Number(e.target.value) || 0) : e.target.value;
       saveState();
       render();
     });
@@ -703,12 +713,18 @@
     document.getElementById("daysList").addEventListener("input", (e) => {
       const id = e.target.dataset.id;
       const field = e.target.dataset.field;
-      if (!id || field !== "note") return;
+      if (!id || !field) return;
       const periods = buildPeriodsForYear(state.selectedYear);
       const activePeriod = resolveActive(periods);
       const periodState = ensurePeriodState(activePeriod);
-      periodState.days[id].note = e.target.value;
-      saveState();
+      if (field === "note") {
+        periodState.days[id].note = e.target.value;
+        saveState();
+      } else if (field === "extraAfter8") {
+        periodState.days[id].extraAfter8 = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      }
     });
 
     document.getElementById("resetPeriodBtn").addEventListener("click", () => {
@@ -735,3 +751,13 @@
   </script>
 </body>
 </html>
+
+      let after8TotalHours = 0;
+      let after8TotalEqDays = 0;
+
+      for (const d of activePeriod.days) {
+        const data = periodState.days[d.id];
+        const res = calcDay(data, Number(state.dailyWage) || 0);
+
+        if (data.status === "work") {
+          workDaysCount +
