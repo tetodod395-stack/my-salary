@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حاسبة المرتب والورديات</title>
+  <title>حاسبة المرتب والورديات (15/11 - 15/12)</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -12,8 +12,8 @@
       color: #f8fafc;
       padding: 16px;
     }
-    .container { max-width: 640px; margin: 0 auto; }
-    h1 { font-size: 1.4rem; margin: 0 0 14px; text-align: center; }
+    .container { max-width: 660px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 14px; text-align: center; }
     .card {
       background: #1e293b;
       border: 1px solid #334155;
@@ -40,7 +40,7 @@
     }
     input[type="number"] { width: 130px; }
     input[type="text"] { flex: 1; min-width: 160px; }
-    .cycle-bar {
+    .nav-bar {
       display: flex;
       gap: 8px;
       align-items: center;
@@ -52,7 +52,23 @@
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
-    .cycle-title { font-weight: 700; color: #38bdf8; font-size: 0.95rem; }
+    .nav-title { font-weight: 700; color: #38bdf8; font-size: 0.95rem; }
+    .quick-jumps {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .jump-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .jump-btn:hover { border-color: #38bdf8; }
     .summary {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -73,6 +89,11 @@
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .day-card.focused {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
     }
     .day-head {
       display: flex;
@@ -83,6 +104,7 @@
       flex-wrap: wrap;
     }
     .day-name { font-weight: 700; font-size: 1rem; }
+    .date-tag { color: #38bdf8; font-weight: 700; margin-right: 6px; }
     .badge {
       font-size: 0.75rem;
       padding: 3px 8px;
@@ -119,17 +141,22 @@
 </head>
 <body>
   <div class="container">
-    <h1>حاسبة المرتب والورديات</h1>
+    <h1>حاسبة المرتب والورديات (15/11 - 15/12)</h1>
 
     <div class="card">
-      <div class="cycle-bar">
-        <span class="cycle-title">دورة العمل / الأسبوع:</span>
-        <select id="cycleSelect">
-          <option value="week1">الأسبوع 1</option>
-          <option value="week2">الأسبوع 2</option>
-          <option value="week3">الأسبوع 3</option>
-          <option value="week4">الأسبوع 4</option>
-        </select>
+      <div class="nav-bar">
+        <span class="nav-title">مراجعة يوم بالتاريخ (15/11 إلى 15/12):</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="jump-btn" id="prevDayBtn">السابق</button>
+          <select id="dateJumpSelect"></select>
+          <button type="button" class="jump-btn" id="nextDayBtn">التالي</button>
+        </div>
+      </div>
+
+      <div class="quick-jumps">
+        <button type="button" class="jump-btn" data-jump="2026-11-15">الذهاب إلى 15/11</button>
+        <button type="button" class="jump-btn" data-jump="2026-12-01">الذهاب إلى 1/12</button>
+        <button type="button" class="jump-btn" data-jump="2026-12-15">الذهاب إلى 15/12</button>
       </div>
 
       <div class="row">
@@ -139,7 +166,7 @@
 
       <div class="summary">
         <div class="box">
-          <div class="title">إجمالي المرتب</div>
+          <div class="title">إجمالي المرتب (15/11 - 15/12)</div>
           <div class="val" id="totalSalary">0 جنيه</div>
         </div>
         <div class="box">
@@ -157,8 +184,8 @@
       </div>
 
       <div class="actions">
-        <button class="btn btn-reset" id="resetWeekBtn">ضبط الأسبوع الافتراضي</button>
-        <button class="btn btn-danger" id="clearAllBtn">تصفير الكل</button>
+        <button type="button" class="btn btn-reset" id="resetPeriodBtn">ضبط الفترة الافتراضية</button>
+        <button type="button" class="btn btn-danger" id="clearAllBtn">تصفير الكل</button>
       </div>
     </div>
 
@@ -166,39 +193,52 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "salary_tracker_v2_abdo";
-    const DAYS = [
-      { id: "sun", name: "الأحد", type: "weekday" },
-      { id: "mon", name: "الاثنين", type: "weekday" },
-      { id: "tue", name: "الثلاثاء", type: "weekday" },
-      { id: "wed", name: "الأربعاء", type: "weekday" },
-      { id: "thu", name: "الخميس", type: "weekday" },
-      { id: "fri", name: "الجمعة", type: "friday" },
-      { id: "sat", name: "السبت", type: "saturday" }
-    ];
+    const STORAGE_KEY = "salary_tracker_15_11_to_15_12_v1";
+    const WEEKDAY_NAMES = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
-    function createDefaultDays() {
-      const days = {};
-      for (const d of DAYS) {
+    function buildPeriodDays() {
+      const list = [];
+      const start = new Date(2026, 10, 15); // 15 نوفمبر 2026
+      const end = new Date(2026, 11, 15);   // 15 ديسمبر 2026
+
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        const year = d.getFullYear();
+        const month = d.getMonth() + 1;
+        const day = d.getDate();
+        const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const shortDate = `${day}/${month}`;
+        const dow = d.getDay(); // 5 = الجمعة, 6 = السبت
+        const type = dow === 5 ? "friday" : (dow === 6 ? "saturday" : "weekday");
+
+        list.push({
+          id: iso,
+          shortDate,
+          weekdayName: WEEKDAY_NAMES[dow],
+          type
+        });
+      }
+      return list;
+    }
+
+    const PERIOD_DAYS = buildPeriodDays();
+
+    function createDefaultDaysMap() {
+      const map = {};
+      for (const d of PERIOD_DAYS) {
         if (d.type === "friday" || d.type === "saturday") {
-          days[d.id] = { status: "work", shift: 12, holiday: false, note: "" };
+          map[d.id] = { status: "work", shift: 12, holiday: false, note: "" };
         } else {
-          days[d.id] = { status: "work", shift: 8, holiday: false, note: "" };
+          map[d.id] = { status: "work", shift: 8, holiday: false, note: "" };
         }
       }
-      return days;
+      return map;
     }
 
     function defaultState() {
       return {
-        currentCycle: "week1",
+        selectedDate: "2026-11-15",
         dailyWage: 300,
-        cycles: {
-          week1: createDefaultDays(),
-          week2: createDefaultDays(),
-          week3: createDefaultDays(),
-          week4: createDefaultDays()
-        }
+        days: createDefaultDaysMap()
       };
     }
 
@@ -208,20 +248,18 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const base = defaultState();
-        const mergedCycles = {};
-        for (const key of Object.keys(base.cycles)) {
-          mergedCycles[key] = {};
-          for (const d of DAYS) {
-            mergedCycles[key][d.id] = {
-              ...base.cycles[key][d.id],
-              ...((parsed.cycles && parsed.cycles[key] && parsed.cycles[key][d.id]) || {})
-            };
-          }
+        const mergedDays = {};
+        for (const d of PERIOD_DAYS) {
+          mergedDays[d.id] = {
+            ...base.days[d.id],
+            ...((parsed.days && parsed.days[d.id]) || {})
+          };
         }
+        const validSelected = base.days[parsed.selectedDate] ? parsed.selectedDate : "2026-11-15";
         return {
-          currentCycle: base.cycles[parsed.currentCycle] ? parsed.currentCycle : "week1",
+          selectedDate: validSelected,
           dailyWage: Number(parsed.dailyWage) >= 0 ? Number(parsed.dailyWage) : 300,
-          cycles: mergedCycles
+          days: mergedDays
         };
       } catch {
         return defaultState();
@@ -232,10 +270,6 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function getCurrentDays() {
-      return state.cycles[state.currentCycle];
     }
 
     function calcDay(dayMeta, dayData, dailyWage) {
@@ -264,21 +298,45 @@
       return { basePay, overtimePay, meal, total, badgeText };
     }
 
+    function populateDateSelect() {
+      const selectEl = document.getElementById("dateJumpSelect");
+      selectEl.innerHTML = "";
+      for (const d of PERIOD_DAYS) {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = `${d.shortDate} (${d.weekdayName})`;
+        if (d.id === state.selectedDate) opt.selected = true;
+        selectEl.appendChild(opt);
+      }
+    }
+
+    function jumpToDate(dateId, scrollToCard = true) {
+      if (!state.days[dateId]) return;
+      state.selectedDate = dateId;
+      saveState();
+      render();
+      if (scrollToCard) {
+        const targetCard = document.getElementById(`card-${dateId}`);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    }
+
     function render() {
-      document.getElementById("cycleSelect").value = state.currentCycle;
+      populateDateSelect();
       document.getElementById("dailyWage").value = state.dailyWage;
 
       const listEl = document.getElementById("daysList");
       listEl.innerHTML = "";
 
-      const currentDays = getCurrentDays();
       let totalSalary = 0;
       let totalMeals = 0;
       let totalOvertime = 0;
       let workDaysCount = 0;
 
-      for (const d of DAYS) {
-        const data = currentDays[d.id];
+      for (const d of PERIOD_DAYS) {
+        const data = state.days[d.id];
         const res = calcDay(d, data, Number(state.dailyWage) || 0);
 
         if (data.status === "work") {
@@ -289,12 +347,13 @@
         }
 
         const card = document.createElement("div");
-        card.className = "day-card";
+        card.className = `day-card ${d.id === state.selectedDate ? "focused" : ""}`;
+        card.id = `card-${d.id}`;
         const isSpecial = d.type === "friday" || d.type === "saturday" || data.holiday;
 
         card.innerHTML = `
           <div class="day-head">
-            <span class="day-name">${d.name}</span>
+            <span class="day-name">${d.weekdayName} <span class="date-tag">(${d.shortDate})</span></span>
             <span class="badge ${isSpecial ? "special" : ""}">${res.badgeText}</span>
           </div>
           <div class="controls">
@@ -326,10 +385,22 @@
       document.getElementById("workDaysCount").textContent = `${workDaysCount} يوم`;
     }
 
-    document.getElementById("cycleSelect").addEventListener("change", (e) => {
-      state.currentCycle = e.target.value;
-      saveState();
-      render();
+    document.getElementById("dateJumpSelect").addEventListener("change", (e) => {
+      jumpToDate(e.target.value, true);
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      const idx = PERIOD_DAYS.findIndex((item) => item.id === state.selectedDate);
+      if (idx > 0) jumpToDate(PERIOD_DAYS[idx - 1].id, true);
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      const idx = PERIOD_DAYS.findIndex((item) => item.id === state.selectedDate);
+      if (idx >= 0 && idx < PERIOD_DAYS.length - 1) jumpToDate(PERIOD_DAYS[idx + 1].id, true);
+    });
+
+    document.querySelectorAll("[data-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => jumpToDate(btn.dataset.jump, true));
     });
 
     document.getElementById("dailyWage").addEventListener("input", (e) => {
@@ -342,8 +413,8 @@
       const id = e.target.dataset.id;
       const field = e.target.dataset.field;
       if (!id || !field) return;
-      const currentDays = getCurrentDays();
-      currentDays[id][field] = field === "shift" ? Number(e.target.value) : e.target.value;
+      state.selectedDate = id;
+      state.days[id][field] = field === "shift" ? Number(e.target.value) : e.target.value;
       saveState();
       render();
     });
@@ -352,30 +423,28 @@
       const id = e.target.dataset.id;
       const field = e.target.dataset.field;
       if (!id || field !== "note") return;
-      const currentDays = getCurrentDays();
-      currentDays[id].note = e.target.value;
+      state.days[id].note = e.target.value;
       saveState();
     });
 
     document.getElementById("daysList").addEventListener("click", (e) => {
       const id = e.target.dataset.id;
       if (!id || e.target.dataset.toggle !== "holiday") return;
-      const currentDays = getCurrentDays();
-      currentDays[id].holiday = !currentDays[id].holiday;
+      state.selectedDate = id;
+      state.days[id].holiday = !state.days[id].holiday;
       saveState();
       render();
     });
 
-    document.getElementById("resetWeekBtn").addEventListener("click", () => {
-      state.cycles[state.currentCycle] = createDefaultDays();
+    document.getElementById("resetPeriodBtn").addEventListener("click", () => {
+      state.days = createDefaultDaysMap();
       saveState();
       render();
     });
 
     document.getElementById("clearAllBtn").addEventListener("click", () => {
-      const currentDays = getCurrentDays();
-      for (const d of DAYS) {
-        currentDays[d.id].status = "off";
+      for (const d of PERIOD_DAYS) {
+        state.days[d.id].status = "off";
       }
       saveState();
       render();
