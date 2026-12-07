@@ -3,251 +3,735 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حاسبة المرتب والورديات</title>
+  <title>حاسبة المرتب والورديات (من 15 إلى 15)</title>
   <style>
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:#0f172a;color:#f8fafc;padding:14px}
-    .wrap{max-width:680px;margin:0 auto}
-    h1{font-size:1.3rem;margin:0 0 12px;text-align:center}
-    .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:12px}
-    .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f172a;padding:10px;border-radius:10px;border:1px solid #263348;margin-bottom:10px;flex-wrap:wrap}
-    .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
-    select,input{padding:8px 10px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:.92rem}
-    input[type="number"]{width:120px}
-    input[type="text"]{flex:1;min-width:150px}
-    .btn{padding:7px 11px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-weight:700;cursor:pointer;font-size:.85rem}
-    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-    .box{background:#0f172a;border:1px solid #263348;border-radius:10px;padding:10px}
-    .box small{color:#94a3b8;display:block;font-size:.78rem}
-    .box b{color:#38bdf8;font-size:1.1rem;display:block;margin-top:4px}
-    .day{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px}
-    .day.focus{border-color:#38bdf8}
-    .day-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-    .badge{font-size:.75rem;padding:3px 8px;border-radius:999px;background:#334155}
-    .badge.sp{background:#7c2d12;color:#fed7aa}
-    .day-sum{color:#4ade80;font-weight:700;font-size:.9rem;margin-top:6px}
-    .sum-box{background:#0f172a;border:1px solid #263348;border-radius:10px;padding:10px;margin-bottom:8px;font-size:.88rem;line-height:1.6}
-    .actions{display:flex;gap:8px;margin-top:10px}
-    .actions button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:700;cursor:pointer}
-    .reset{background:#334155;color:#fff}
-    .clear{background:#991b1b;color:#fff}
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 14px; text-align: center; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    label { font-size: 0.92rem; color: #cbd5e1; }
+    input[type="number"], input[type="text"], select {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+    input[type="number"] { width: 130px; }
+    input[type="text"] { flex: 1; min-width: 160px; }
+    .period-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #263348;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .period-title { font-weight: 700; color: #4ade80; font-size: 0.95rem; }
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #263348;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .nav-title { font-weight: 700; color: #38bdf8; font-size: 0.95rem; }
+    .quick-jumps {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .jump-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .jump-btn:hover { border-color: #38bdf8; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .box {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid #263348;
+    }
+    .box .title { font-size: 0.8rem; color: #94a3b8; }
+    .box .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; color: #38bdf8; }
+    .day-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .day-card.focused {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .day-name { font-weight: 700; font-size: 1rem; }
+    .date-tag { color: #38bdf8; font-weight: 700; margin-right: 6px; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .badge.special { background: #7c2d12; color: #fed7aa; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    .day-total { margin-top: 6px; font-size: 0.92rem; color: #4ade80; font-weight: 600; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-reset { background: #334155; color: #f8fafc; }
+    .btn-danger { background: #991b1b; color: #fff; }
+    .breakdown-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+    .breakdown-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin: 0 0 12px;
+    }
+    .breakdown-item {
+      background: #0f172a;
+      border: 1px solid #263348;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .breakdown-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .breakdown-item-sub {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <h1 id="title">حاسبة المرتب والورديات</h1>
+  <div class="container">
+    <h1 id="mainTitle">حاسبة المرتب والورديات</h1>
 
-  <div class="card">
-    <div class="bar">
-      <b>الفترة (من 15 إلى 15):</b>
-      <div>
-        <select id="yearSel">
-          <option value="2025">2025</option>
-          <option value="2026" selected>2026</option>
-          <option value="2027">2027</option>
-        </select>
-        <select id="periodSel"></select>
+    <div class="card">
+      <div class="period-bar">
+        <span class="period-title">السنة والشهر (من 15 إلى 15):</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <select id="yearSelect">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+          <select id="periodSelect"></select>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <span class="nav-title" id="navRangeLabel">مراجعة يوم بالتاريخ:</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="jump-btn" id="prevDayBtn">السابق</button>
+          <select id="dateJumpSelect"></select>
+          <button type="button" class="jump-btn" id="nextDayBtn">التالي</button>
+        </div>
+      </div>
+
+      <div class="quick-jumps" id="quickJumps"></div>
+
+      <div class="row">
+        <label for="dailyWage">اليومية الأساسية بدون وجبة (جنيه):</label>
+        <input type="number" id="dailyWage" min="0" step="1" value="550" />
+      </div>
+
+      <div class="summary">
+        <div class="box">
+          <div class="title" id="salaryBoxTitle">إجمالي المرتب</div>
+          <div class="val" id="totalSalary">0 جنيه</div>
+        </div>
+        <div class="box">
+          <div class="title">إجمالي البدلات (وجبات)</div>
+          <div class="val" id="totalMeals">0 جنيه</div>
+        </div>
+        <div class="box">
+          <div class="title">إجمالي الساعات</div>
+          <div class="val" id="totalHours">0 ساعة</div>
+        </div>
+        <div class="box">
+          <div class="title">إجمالي الأيام (بمعدل الساعات)</div>
+          <div class="val" id="equivalentDays">0 يوم</div>
+        </div>
+        <div class="box">
+          <div class="title">أيام الحضور المسجلة</div>
+          <div class="val" id="workDaysCount">0 يوم</div>
+        </div>
+        <div class="box">
+          <div class="title">إجمالي الإضافي</div>
+          <div class="val" id="totalOvertime">0 جنيه</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-reset" id="resetPeriodBtn">ضبط الشهر الافتراضي</button>
+        <button type="button" class="btn btn-danger" id="clearAllBtn">تصفير الشهر الحالي</button>
       </div>
     </div>
 
-    <div class="bar">
-      <b>الانتقال ليوم:</b>
-      <div>
-        <button type="button" class="btn" id="prevBtn">السابق</button>
-        <select id="dateSel"></select>
-        <button type="button" class="btn" id="nextBtn">التالي</button>
-      </div>
-    </div>
+    <div id="daysList"></div>
 
-    <div class="row">
-      <button type="button" class="btn" id="goStart">البداية</button>
-      <button type="button" class="btn" id="goMid">المنتصف</button>
-      <button type="button" class="btn" id="goEnd">النهاية</button>
-      <button type="button" class="btn" id="goBottom">للملخص بالأسفل</button>
-    </div>
-        <div class="row">
-      <label for="wageInp">اليومية الأساسية بدون وجبة:</label>
-      <input type="number" id="wageInp" min="0" value="550" />
-    </div>
-
-    <div class="grid">
-      <div class="box"><small>إجمالي المرتب</small><b id="sSalary">0 جنيه</b></div>
-      <div class="box"><small>إجمالي البدلات (وجبات)</small><b id="sMeals">0 جنيه</b></div>
-      <div class="box"><small>إجمالي الساعات</small><b id="sHours">0 ساعة</b></div>
-      <div class="box"><small>إجمالي الأيام (بمعدل الساعات)</small><b id="sDays">0 يوم</b></div>
-      <div class="box"><small>أيام الحضور المسجلة</small><b id="sWork">0 يوم</b></div>
-      <div class="box"><small>إجمالي الإضافي</small><b id="sOt">0 جنيه</b></div>
-    </div>
-
-    <div class="actions">
-      <button type="button" class="reset" id="resetBtn">ضبط الشهر الافتراضي</button>
-      <button type="button" class="clear" id="clearBtn">تصفير الشهر الحالي</button>
-    </div>
+    <div class="breakdown-card" id="bottomBreakdown"></div>
   </div>
 
-  <div id="daysContainer"></div>
-  <div class="card" id="summaryBottom"></div>
-</div>
+  <script>
+    const STORAGE_KEY = "salary_tracker_15_to_15_stable_v1";
+    const WEEKDAY_NAMES = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    const MONTH_NAMES_AR = [
+      "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+      "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+    ];
 
-<script>
-const KEY = "tracker_15_15_clean_v1";
-const DAYS_AR = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    function buildPeriodsForYear(year) {
+      const periods = [];
+      for (let m = 0; m < 12; m++) {
+        const start = new Date(year, m, 15);
+        const end = new Date(year, m + 1, 15);
 
-function getPeriods(year) {
-  const arr = [];
-  for (let m = 0; m < 12; m++) {
-    const start = new Date(year, m, 15);
-    const end = new Date(year, m + 1, 15);
-    const id = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,"0")}-15_to_${end.getFullYear()}-${String(end.getMonth()+1).padStart(2,"0")}-15`;
-    const label = `${start.getDate()}/${start.getMonth()+1} إلى ${end.getDate()}/${end.getMonth()+1}`;
-    const full = `${label} (${MONTHS_AR[start.getMonth()]} - ${MONTHS_AR[end.getMonth()]} ${end.getFullYear()})`;
-    const days = [];
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-      days.push({ id: iso, dt: `${d.getDate()}/${d.getMonth()+1}`, name: DAYS_AR[d.getDay()] });
+        const sDay = start.getDate();
+        const sMonth = start.getMonth() + 1;
+        const sYear = start.getFullYear();
+
+        const eDay = end.getDate();
+        const eMonth = end.getMonth() + 1;
+        const eYear = end.getFullYear();
+
+        const id = `${sYear}-${String(sMonth).padStart(2, "0")}-15_to_${eYear}-${String(eMonth).padStart(2, "0")}-15`;
+        const shortLabel = `${sDay}/${sMonth} إلى ${eDay}/${eMonth}`;
+        const fullLabel = `${shortLabel} (${MONTH_NAMES_AR[sMonth - 1]} - ${MONTH_NAMES_AR[eMonth - 1]} ${eYear})`;
+
+        const days = [];
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+          const y = d.getFullYear();
+          const mo = d.getMonth() + 1;
+          const da = d.getDate();
+          const iso = `${y}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`;
+          days.push({
+            id: iso,
+            shortDate: `${da}/${mo}`,
+            weekdayName: WEEKDAY_NAMES[d.getDay()]
+          });
+        }
+
+        periods.push({
+          id,
+          shortLabel,
+          fullLabel,
+          startIso: days[0].id,
+          days
+        });
+      }
+      return periods;
     }
-    arr.push({ id, label, full, startIso: days[0].id, days });
-  }
-  return arr;
-}
 
-function defaultDays(days) {
-  const o = {};
-  for (const d of days) o[d.id] = { status: "work", type: "h8", note: "" };
-  return o;
-}
+    function createDefaultDaysMap(periodDays) {
+      const map = {};
+      for (const d of periodDays) {
+        map[d.id] = { status: "work", optionType: "h8", note: "" };
+      }
+      return map;
+    }
 
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return { year: 2026, pid: "2026-11-15_to_2026-12-15", wage: 550, data: {} };
-    const p = JSON.parse(raw);
-    return {
-      year: [2025,2026,2027].includes(+p.year) ? +p.year : 2026,
-      pid: typeof p.pid === "string" ? p.pid : "",
-      wage: +p.wage >= 0 ? +p.wage : 550,
-      data: p.data && typeof p.data === "object" ? p.data : {}
-    };
-  } catch {
-    return { year: 2026, pid: "2026-11-15_to_2026-12-15", wage: 550, data
-  function fmt(n) {
-  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "");
-}
+    function defaultState() {
+      return {
+        selectedYear: 2026,
+        currentPeriodId: "2026-11-15_to_2026-12-15",
+        dailyWage: 550,
+        periodsData: {}
+      };
+    }
 
-function esc(s) {
-  return String(s || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-}
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const base = defaultState();
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        const selectedYear = [2025, 2026, 2027].includes(Number(parsed.selectedYear))
+          ? Number(parsed.selectedYear)
+          : 2026;
+        return {
+          selectedYear,
+          currentPeriodId: typeof parsed.currentPeriodId === "string" ? parsed.currentPeriodId : "",
+          dailyWage: Number(parsed.dailyWage) >= 0 ? Number(parsed.dailyWage) : 550,
+          periodsData: parsed.periodsData && typeof parsed.periodsData === "object" ? parsed.periodsData : {}
+        };
+      } catch {
+        return defaultState();
+      }
+    }
 
-function jump(id) {
-  const ps = getPeriods(st.year);
-  const ap = activePeriod(ps);
-  const pd = ensurePeriod(ap);
-  if (!pd.days[id]) return;
-  pd.sel = id;
-  save();
-  render();
-  const el = document.getElementById("d-" + id);
-  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-}
+    let state = loadState();
 
-function render() {
-  const ps = getPeriods(st.year);
-  const ap = activePeriod(ps);
-  const pd = ensurePeriod(ap);
-  st.pid = ap.id;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
 
-  document.getElementById("yearSel").value = String(st.year);
-  document.getElementById("title").textContent = `حاسبة المرتب والورديات (${ap.label})`;
-  document.getElementById("wageInp").value = st.wage;
+    function ensurePeriodState(period) {
+      if (!state.periodsData[period.id]) {
+        state.periodsData[period.id] = {
+          selectedDate: period.startIso,
+          days: createDefaultDaysMap(period.days)
+        };
+      } else {
+        const current = state.periodsData[period.id];
+        const defaults = createDefaultDaysMap(period.days);
+        const mergedDays = {};
+        for (const d of period.days) {
+          mergedDays[d.id] = {
+            ...defaults[d.id],
+            ...((current.days && current.days[d.id]) || {})
+          };
+        }
+        current.days = mergedDays;
+        if (!current.days[current.selectedDate]) {
+          current.selectedDate = period.startIso;
+        }
+      }
+      return state.periodsData[period.id];
+    }
 
-  const pSel = document.getElementById("periodSel");
-  pSel.innerHTML = ps.map(p => `<option value="${p.id}" ${p.id===ap.id?"selected":""}>${p.full}</option>`).join("");
+    function resolveActive(periods) {
+      const found = periods.find((p) => p.id === state.currentPeriodId);
+      if (found) return found;
+      const nov = periods.find((p) => p.id.startsWith(`${state.selectedYear}-11-15`));
+      return nov || periods[0];
+    }
 
-  const dSel = document.getElementById("dateSel");
-  dSel.innerHTML = ap.days.map(d => `<option value="${d.id}" ${d.id===pd.sel?"selected":""}>${d.dt} (${d.name})</option>`).join("");
+    function formatNum(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "");
+    }
 
-  const list = document.getElementById("daysContainer");
-  list.innerHTML = "";
+    function escapeAttr(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
 
-  let salary=0, meals=0, hours=0, eq=0, work=0, ot=0, h8=0, ex=0, tr=0, off=0;
-  const wage = Number(st.wage) || 0;
+    function calcDay(dayData, dailyWage) {
+      if (dayData.status === "off") {
+        return {
+          basePay: 0,
+          overtimePay: 0,
+          meal: 0,
+          total: 0,
+          hours: 0,
+          equivDays: 0,
+          badgeText: "إجازة / غياب"
+        };
+      }
 
-  for (const d of ap.days) {
-    const item = pd.days[d.id];
-    const r = calcOne(item, wage);
-    if (item.status === "work") {
-      work++; salary += r.total; meals += r.meal; ot += r.ot; hours += r.hours; eq += r.eq;
-      if (item.type === "triple") tr++; else if (item.type === "extra") ex++; else h8++;
-    } else off++;
+      if (dayData.optionType === "triple") {
+        const basePay = dailyWage * 3;
+        const meal = 80;
+        return {
+          basePay,
+          overtimePay: 0,
+          meal,
+          total: basePay + meal,
+          hours: 24,
+          equivDays: 3,
+          badgeText: "يوم بـ 3 أيام (وجبة 80)"
+        };
+      }
 
-    const div = document.createElement("div");
-    div.className = "day" + (d.id === pd.sel ? " focus" : "");
-    div.id = "d-" + d.id;
-    div.innerHTML = `
-      <div class="day-top">
-        <b>${d.name} (${d.dt})</b>
-        <span class="badge ${item.status==="work" && item.type!=="h8" ? "sp":""}">${r.tag}</span>
-      </div>
-      <div class="row">
-        <select data-id="${d.id}" data-f="status">
-          <option value="work" ${item.status==="work"?"selected":""}>حضور</option>
-          <option value="off" ${item.status==="off"?"selected":""}>إجازة / غياب</option>
-        </select>
-        ${item.status==="work" ? `
-          <select data-id="${d.id}" data-f="type">
-            <option value="h8" ${item.type==="h8"?"selected":""}>1- 8 ساعات (وجبة 50)</option>
-            <option value="extra" ${item.type==="extra"?"selected":""}>2- 12 ساعة / يوم إلا ربع (وجبة 80)</option>
-            <option value="triple" ${item.type==="triple"?"selected":""}>3- اليوم بـ 3 أيام (وجبة 80)</option>
-          </select>` : ""}
-      </div>
-      <div class="row">
-        <input type="text" data-id="${d.id}" data-f="note" placeholder="ملاحظة..." value="${esc(item.note)}" />
-      </div>
-      <div class="day-sum">إجمالي اليوم: ${r.total} جنيه (وجبة: ${r.meal} جنيه)</div>
-    `;
-    list.appendChild(div);
-  }
+      if (dayData.optionType === "extra_quarter") {
+        const basePay = dailyWage;
+        const overtimePay = Math.round(dailyWage * 0.75);
+        const meal = 80;
+        return {
+          basePay,
+          overtimePay,
+          meal,
+          total: basePay + overtimePay + meal,
+          hours: 12,
+          equivDays: 1.75,
+          badgeText: "12 ساعة (8س + إضافي 4س = يوم إلا ربع) • وجبة 80"
+        };
+      }
 
-  document.getElementById("sSalary").textContent = salary + " جنيه";
-  document.getElementById("sMeals").textContent = meals + " جنيه";
-  document.getElementById("sHours").textContent = fmt(hours) + " ساعة";
-  document.getElementById("sDays").textContent = fmt(eq) + " يوم";
-  document.getElementById("sWork").textContent = work + " يوم";
-  document.getElementById("sOt").textContent = ot + " جنيه";
+      const basePay = dailyWage;
+      const meal = 50;
+      return {
+        basePay,
+        overtimePay: 0,
+        meal,
+        total: basePay + meal,
+        hours: 8,
+        equivDays: 1,
+        badgeText: "8 ساعات (وجبة 50)"
+      };
+    }
 
-  document.getElementById("summaryBottom").innerHTML = `
-    <h3 style="margin:0 0 10px;color:#38bdf8">ملخص الفترة (${ap.label})</h3>
-    <div class="sum-box"><b>8 ساعات:</b> ${h8} يوم • <b>${h8*8} ساعة</b> • <b>${h8} يوم</b> معدل</div>
-    <div class="sum-box"><b>12 ساعة / يوم إلا ربع:</b> ${ex} يوم • <b>${ex*12} ساعة</b> • <b>${fmt(ex*1.75)} يوم</b> معدل</div>
-    <div class="sum-box"><b>اليوم بـ 3 أيام:</b> ${tr} يوم • <b>${tr*24} ساعة</b> • <b>${tr*3} يوم</b> معدل</div>
-    <div class="sum-box"><b>إجازة / غياب:</b> ${off} يوم</div>
-    <div class="sum-box"><b>الإجمالي الكلي:</b> حضور ${work} يوم • ساعات ${fmt(hours)} ساعة • أيام بمعدل الساعات ${fmt(eq)} يوم • إجازة/غياب ${off} يوم</div>
-  `;
-}
+    function jumpToDate(dateId, scrollToCard = true) {
+      const periods = buildPeriodsForYear(state.selectedYear);
+      const activePeriod = resolveActive(periods);
+      const periodState = ensurePeriodState(activePeriod);
+      if (!periodState.days[dateId]) return;
+      periodState.selectedDate = dateId;
+      saveState();
+      render();
+      if (scrollToCard) {
+        const targetCard = document.getElementById(`card-${dateId}`);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    }
 
-document.getElementById("yearSel").onchange = e => { st.year = +e.target.value; st.pid = ""; save(); render(); };
-document.getElementById("periodSel").onchange = e => { st.pid = e.target.value; save(); render(); };
-document.getElementById("dateSel").onchange = e => jump(e.target.value);
-document.getElementById("prevBtn").onclick = () => {
-  const ap = activePeriod(getPeriods(st.year));
-  const pd = ensurePeriod(ap);
-  const i = ap.days.findIndex(x => x.id === pd.sel);
-  if (i > 0) jump(ap.days[i-1].id);
-};
-document.getElementById("nextBtn").onclick = () => {
-  const ap = activePeriod(getPeriods(st.year));
-  const pd = ensurePeriod(ap);
-  const i = ap.days.findIndex(x => x.id === pd.sel);
-  if (i >= 0 && i < ap.days.length - 1) jump(ap.days[i+1].id);
-};
-document.getElementById("goStart").onclick = () => { const ap = activePeriod(getPeriods(st.year)); jump(ap.days[0].id); };
-document.getElementById("goMid").onclick = () => { const ap = activePeriod(getPeriods(st.year)); jump(ap.days[Math.floor(ap.days.length/2)].id); };
-document.getElementById("goEnd").onclick = () => { const ap = activePeriod(getPeriods(st.year)); jump(ap.days[ap.days.length-1].id); };
-document.getElementById("goBottom").onclick = () => document.getElementById("summaryBottom").scrollIntoView({ behavior: "smooth" });
+    function renderBreakdown(period, stats) {
+      const el = document.getElementById("bottomBreakdown");
+      el.innerHTML = `
+        <h2 class="breakdown-title">ملخص الشغل والأيام والساعات والإجازات في الآخر (${period.shortLabel})</h2>
 
-document.getElementById("wageInp").oninput = e => { st.wage = Math.max(0, +e.target.value || 0); save(); render(); };
+        <div class="breakdown-item">
+          <div class="breakdown-item-head">
+            <span>اشتغلت كام يوم 8 ساعات</span>
+            <span>${stats.h8Count} يوم</span>
+          </div>
+          <div class="breakdown-item-sub">
+            عدد الساعات: <b>${formatNum(stats.h8Hours)} ساعة</b> (${stats.h8Count} أيام × 8 ساعات) • بمعدل أيام: <b>${formatNum(stats.h8EquivDays)} يوم</b>
+          </div>
+        </div>
 
-document.getElementById("daysContainer").onchange = e => {
-  const { id, f } = e.target.dataset;
-  
+        <div class="breakdown-item">
+          <div class="breakdown-item-head">
+            <span>اشتغلت كام يوم 12 ساعة / إضافي (يوم إلا ربع)</span>
+            <span>${stats.extraCount} يوم</span>
+          </div>
+          <div class="breakdown-item-sub">
+            عدد الساعات: <b>${formatNum(stats.extraHours)} ساعة</b> (${stats.extraCount} أيام × 12 ساعة) • بمعدل أيام: <b>${formatNum(stats.extraEquivDays)} يوم</b>
+          </div>
+        </div>
+
+        <div class="breakdown-item">
+          <div class="breakdown-item-head">
+            <span>اشتغلت كام يوم بـ 3 أيام (×3)</span>
+            <span>${stats.tripleCount} يوم</span>
+          </div>
+          <div class="breakdown-item-sub">
+            الساعات المكافئة: <b>${formatNum(stats.tripleHours)} ساعة</b> • بمعدل أيام: <b>${formatNum(stats.tripleEquivDays)} يوم</b>
+          </div>
+        </div>
+
+        <div class="breakdown-item">
+          <div class="breakdown-item-head">
+            <span>إجازة / غياب</span>
+            <span>${stats.offCount} يوم</span>
+          </div>
+          <div class="breakdown-item-sub">
+            الأيام اللي اتسجلت إجازة أو غياب خلال الفترة: <b>${stats.offCount} يوم</b>
+          </div>
+        </div>
+
+        <div class="breakdown-item">
+          <div class="breakdown-item-head">
+            <span>إجمالي الفترة بالكامل (${period.shortLabel})</span>
+            <span>${formatNum(stats.equivalentDays)} يوم</span>
+          </div>
+          <div class="breakdown-item-sub">
+            أيام حضور فعلية: <b>${stats.workDaysCount} يوم</b> • إجمالي الساعات: <b>${formatNum(stats.totalHours)} ساعة</b> • إجمالي الأيام بمعدل الساعات: <b>${formatNum(stats.equivalentDays)} يوم</b> • إجازة/غياب: <b>${stats.offCount} يوم</b>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const periods = buildPeriodsForYear(state.selectedYear);
+      const activePeriod = resolveActive(periods);
+      const periodState = ensurePeriodState(activePeriod);
+
+      document.getElementById("yearSelect").value = String(state.selectedYear);
+      document.getElementById("mainTitle").textContent = `حاسبة المرتب والورديات (${activePeriod.shortLabel})`;
+      document.getElementById("navRangeLabel").textContent = `مراجعة يوم بالتاريخ (${activePeriod.shortLabel}):`;
+      document.getElementById("salaryBoxTitle").textContent = `إجمالي المرتب (${activePeriod.shortLabel})`;
+
+      const periodSelect = document.getElementById("periodSelect");
+      periodSelect.innerHTML = "";
+      for (const p of periods) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.fullLabel;
+        if (p.id === activePeriod.id) opt.selected = true;
+        periodSelect.appendChild(opt);
+      }
+
+      const dateJumpSelect = document.getElementById("dateJumpSelect");
+      dateJumpSelect.innerHTML = "";
+      for (const d of activePeriod.days) {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = `${d.shortDate} (${d.weekdayName})`;
+        if (d.id === periodState.selectedDate) opt.selected = true;
+        dateJumpSelect.appendChild(opt);
+      }
+
+      const firstDay = activePeriod.days[0];
+      const midDay = activePeriod.days[Math.floor(activePeriod.days.length / 2)];
+      const lastDay = activePeriod.days[activePeriod.days.length - 1];
+      const quickJumps = document.getElementById("quickJumps");
+      quickJumps.innerHTML = `
+        <button type="button" class="jump-btn" data-jump="${firstDay.id}">البداية (${firstDay.shortDate})</button>
+        <button type="button" class="jump-btn" data-jump="${midDay.id}">المنتصف (${midDay.shortDate})</button>
+        <button type="button" class="jump-btn" data-jump="${lastDay.id}">النهاية (${lastDay.shortDate})</button>
+        <button type="button" class="jump-btn" id="jumpBottomBtn">انزل للملخص بالأسفل</button>
+      `;
+      quickJumps.querySelectorAll("[data-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToDate(btn.dataset.jump, true));
+      });
+      document.getElementById("jumpBottomBtn").addEventListener("click", () => {
+        const bottomEl = document.getElementById("bottomBreakdown");
+        if (bottomEl) bottomEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.getElementById("dailyWage").value = state.dailyWage;
+
+      const listEl = document.getElementById("daysList");
+      listEl.innerHTML = "";
+
+      let totalSalary = 0;
+      let totalMeals = 0;
+      let totalOvertime = 0;
+      let workDaysCount = 0;
+      let totalHours = 0;
+      let equivalentDays = 0;
+
+      let h8Count = 0;
+      let extraCount = 0;
+      let tripleCount = 0;
+      let offCount = 0;
+
+      for (const d of activePeriod.days) {
+        const data = periodState.days[d.id];
+        const res = calcDay(data, Number(state.dailyWage) || 0);
+
+        if (data.status === "work") {
+          workDaysCount += 1;
+          totalSalary += res.total;
+          totalMeals += res.meal;
+          totalOvertime += res.overtimePay;
+          totalHours += res.hours;
+          equivalentDays += res.equivDays;
+
+          if (data.optionType === "triple") tripleCount += 1;
+          else if (data.optionType === "extra_quarter") extraCount += 1;
+          else h8Count += 1;
+        } else {
+          offCount += 1;
+        }
+
+        const card = document.createElement("div");
+        card.className = `day-card ${d.id === periodState.selectedDate ? "focused" : ""}`;
+        card.id = `card-${d.id}`;
+        const isSpecial = data.status === "work" && data.optionType !== "h8";
+
+        card.innerHTML = `
+          <div class="day-head">
+            <span class="
+                        <span class="day-name">${d.weekdayName} <span class="date-tag">(${d.shortDate})</span></span>
+            <span class="badge ${isSpecial ? "special" : ""}">${res.badgeText}</span>
+          </div>
+          <div class="controls">
+            <select data-id="${d.id}" data-field="status">
+              <option value="work" ${data.status === "work" ? "selected" : ""}>حضور</option>
+              <option value="off" ${data.status === "off" ? "selected" : ""}>إجازة / غياب</option>
+            </select>
+            ${data.status === "work" ? `
+              <select data-id="${d.id}" data-field="optionType">
+                <option value="h8" ${data.optionType === "h8" ? "selected" : ""}>1- 8 ساعات (وجبة 50)</option>
+                <option value="extra_quarter" ${data.optionType === "extra_quarter" ? "selected" : ""}>2- 12 ساعة / إضافي يوم إلا ربع (وجبة 80)</option>
+                <option value="triple" ${data.optionType === "triple" ? "selected" : ""}>3- اليوم بـ 3 أيام (وجبة 80)</option>
+              </select>
+            ` : ""}
+          </div>
+          <div class="row" style="margin-bottom:6px;">
+            <input type="text" data-id="${d.id}" data-field="note" placeholder="ملاحظة / تفاصيل اليوم..." value="${escapeAttr(data.note)}" />
+          </div>
+          <div class="day-total">إجمالي اليوم: ${res.total} جنيه (بدل وجبة: ${res.meal} جنيه)</div>
+        `;
+        listEl.appendChild(card);
+      }
+
+      document.getElementById("totalSalary").textContent = `${totalSalary} جنيه`;
+      document.getElementById("totalMeals").textContent = `${totalMeals} جنيه`;
+      document.getElementById("totalOvertime").textContent = `${totalOvertime} جنيه`;
+      document.getElementById("workDaysCount").textContent = `${workDaysCount} يوم`;
+      document.getElementById("totalHours").textContent = `${formatNum(totalHours)} ساعة`;
+      document.getElementById("equivalentDays").textContent = `${formatNum(equivalentDays)} يوم`;
+
+      renderBreakdown(activePeriod, {
+        h8Count,
+        h8Hours: h8Count * 8,
+        h8EquivDays: h8Count,
+        extraCount,
+        extraHours: extraCount * 12,
+        extraEquivDays: extraCount * 1.75,
+        tripleCount,
+        tripleHours: tripleCount * 24,
+        tripleEquivDays: tripleCount * 3,
+        offCount,
+        workDaysCount,
+        totalHours,
+        equivalentDays
+      });
+    }
+
+    document.getElementById("yearSelect").addEventListener("change", (e) => {
+      state.selectedYear = Number(e.target.value);
+      state.currentPeriodId = "";
+      saveState();
+      render();
+    });
+
+    document.getElementById("periodSelect").addEventListener("change", (e) => {
+      state.currentPeriodId = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("dateJumpSelect").addEventListener("change", (e) => {
+      jumpToDate(e.target.value, true);
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      const periods = buildPeriodsForYear(state.selectedYear);
+      const activePeriod = resolveActive(periods);
+      const periodState = ensurePeriodState(activePeriod);
+      const idx = activePeriod.days.findIndex((item) => item.id === periodState.selectedDate);
+      if (idx > 0) jumpToDate(activePeriod.days[idx - 1].id, true);
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      const periods = buildPeriodsForYear(state.selectedYear);
+      const activePeriod = resolveActive(periods);
+      const periodState = ensurePeriodState(activePeriod);
+      const idx = activePeriod.days.findIndex((item) => item.id === periodState.selectedDate);
+      if (idx >= 0 && idx < activePeriod.days.length - 1) jumpToDate(activePeriod.days[idx + 1].id, true);
+    });
+
+    document.getElementById("dailyWage").addEventListener("input", (e) => {
+      state.dailyWage = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+      render();
+    });
+
+    document.getElementById("daysList").addEventListener("change", (e) => {
+      const id = e.target.dataset.id;
+      const field = e.target.dataset.field;
+      if (!id || !field) return;
+      const periods = buildPeriodsForYear(state.selectedYear);
+      const activePeriod = resolveActive(periods);
+      const periodState = ensurePeriodState(activePeriod);
+      periodState.selectedDate = id;
+      periodState.days[id][field] = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("daysList").addEventListener("input", (e) => {
+      const id = e.target.dataset.id;
+      const field = e.target.dataset.field;
+      if (!id || field !== "note") return;
+      const periods = buildPeriodsForYear(state.selectedYear);
+      const activePeriod = resolveActive(periods);
+      const periodState = ensurePeriodState(activePeriod);
+      periodState.days[id].note = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("resetPeriodBtn").addEventListener("click", () => {
+      const periods = buildPeriodsForYear(state.selectedYear);
+      const activePeriod = resolveActive(periods);
+      const periodState = ensurePeriodState(activePeriod);
+      periodState.days = createDefaultDaysMap(activePeriod.days);
+      saveState();
+      render();
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      const periods = buildPeriodsForYear(state.selectedYear);
+      const activePeriod = resolveActive(periods);
+      const periodState = ensurePeriodState(activePeriod);
+      for (const d of activePeriod.days) {
+        periodState.days[d.id].status = "off";
+      }
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
